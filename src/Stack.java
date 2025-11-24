@@ -22,6 +22,7 @@ public class Stack<T> {
     public Node<T> pop() {
         Node<T> returnValue = top;
         top = top.next;
+        size--;
 
         return returnValue;
     }
@@ -36,5 +37,10 @@ public class Stack<T> {
 
     public int getSize() {
         return size;
+    }
+
+    public void clear() {
+        top = null;
+        size = 0;
     }
 }
