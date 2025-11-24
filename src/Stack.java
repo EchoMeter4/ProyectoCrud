@@ -3,7 +3,7 @@ public class Stack<T> {
     private Node<T> top;
     private int size;
 
-    void ProductList() {
+    Stack() {
         // Constructor vacío por valores default, los elementos se agregan con push.
     }
 

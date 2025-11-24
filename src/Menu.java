@@ -2,6 +2,9 @@ import java.util.Scanner;
 
 public class Menu {
     ProductList productList;
+    Stack<Accion> stackDeshacer;
+    Stack<Accion> stackRehacer;
+    Stack<Accion> logAcciones;
 
     // Clase Scanner importada, que se usa para leer la linea de comandos.
     Scanner scanner;
@@ -10,17 +13,20 @@ public class Menu {
     Menu() {
         running = true;
         productList = new ProductList();
+        stackDeshacer = new Stack<>();
+        stackRehacer = new Stack<>();
+        logAcciones = new Stack<>();
 
         // Scanner con el input de la linea de comando.
         scanner = new Scanner(System.in);
     }
 
-    public void start(){
+    public void start() {
         // Mantiene vivo al programa eternamente ya que salir no cuenta.
         while (running) {
             try {
                 askInput();
-            } catch(Exception e) {
+            } catch (Exception e) {
                 // Limpiar linea si no hace loop infinito.
                 scanner.nextLine();
                 System.out.println("Algo salió mal, intenta de nuevo.");
@@ -58,6 +64,7 @@ public class Menu {
                 break;
             case 7:
                 imprimir();
+                break;
             case 8:
                 salir();
                 break;
@@ -66,18 +73,83 @@ public class Menu {
     }
 
     public void eliminar() {
+        System.out.println("Eliminar producto con...");
+        int clave = pedirClave();
 
+        Producto producto = this.productList.encontrarProducto(clave);
+
+        if (producto == null) {
+            System.out.printf("La clave '%d' no existe.%n", clave);
+            return;
+        }
+
+        Accion accion = new Accion(
+                "Eliminar",
+                producto,
+                productList.cloneList()
+        );
+        stackDeshacer.push(accion);
+        logAcciones.push(accion);
+        stackRehacer.clear();
+
+        productList.eliminar(clave);
+        System.out.println("Producto eliminado correctamente.");
     }
 
     public void deshacer() {
+        if (stackDeshacer.isEmpty()) {
+            System.out.println("No hay nada que deshacer!");
+            return;
+        }
+
+        // Guardar el estado actual para poder rehacer.
+        Accion accionActual = stackDeshacer.peek().value;
+        Accion accionRehacer = new Accion(
+                "Rehacer " + accionActual.operacion,
+                null,
+                productList.cloneList()
+        );
+        stackRehacer.push(accionRehacer);
+
+        Node<Accion> ultimo = stackDeshacer.pop();
+
+        productList = ultimo.value.snapshot;
+        System.out.printf("Se ha revertido la acción (%s)%n", ultimo.value.operacion);
     }
 
     public void rehacer() {
+        if (stackRehacer.isEmpty()) {
+            System.out.println("No hay nada que rehacer!");
+            return;
+        }
 
+        // Guardar el estado actual para que pueda volver a deshacerse.
+        Accion accionActual = stackRehacer.peek().value;
+        Accion accionDeshacer = new Accion(
+                "Deshacer " + accionActual.operacion,
+                null,
+                productList.cloneList()
+        );
+        stackDeshacer.push(accionDeshacer);
+
+        Node<Accion> accion = stackRehacer.pop();
+        productList = accion.value.snapshot;
+        System.out.printf("Se ha aplicado de nuevo la acción (%s)%n", accion.value.operacion);
     }
 
     public void log() {
+        if (logAcciones.isEmpty()) {
+            System.out.println("No hay acciones registradas.");
+            return;
+        }
 
+        System.out.println("Log de transacciones:");
+        Node<Accion> actual = logAcciones.peek();
+        while (actual != null) {
+            Accion a = actual.value;
+            System.out.printf("%s - %s - %s%n", a.fecha, a.operacion, a.detallesObjeto);
+            actual = actual.next;
+        }
     }
 
     public void salir() {
@@ -119,6 +191,15 @@ public class Menu {
 
         Producto productoNuevo = new Producto(clave, descripcion, precio, stock);
 
+        Accion accion = new Accion(
+                "Agregar",
+                productoNuevo,
+                productList.cloneList()
+        );
+        stackDeshacer.push(accion);
+        logAcciones.push(accion);
+        stackRehacer.clear();
+
         productList.push(productoNuevo);
     }
 
@@ -132,14 +213,27 @@ public class Menu {
         Producto producto = this.productList.encontrarProducto(clave);
 
         if (producto == null) {
-            System.out.printf("La clave '%d' no existe.", clave);
+            System.out.printf("La clave '%d' no existe.%n", clave);
             return;
         }
 
         System.out.println("Introduce los nuevos datos del producto:");
-        producto.descripcion = pedirDescripcion();
-        producto.precio = pedirPrecio();
-        producto.stock = pedirStock();
+        String descripcion = pedirDescripcion();
+        float precio = pedirPrecio();
+        int stock = pedirStock();
+
+        Accion accion = new Accion(
+                "Actualizar",
+                producto,
+                productList.cloneList()
+        );
+        stackDeshacer.push(accion);
+        logAcciones.push(accion);
+        stackRehacer.clear();
+
+        producto.descripcion = descripcion;
+        producto.precio = precio;
+        producto.stock = stock;
     }
 
     /**
