@@ -5,8 +5,10 @@ public class Menu {
 
     // Clase Scanner importada, que se usa para leer la linea de comandos.
     Scanner scanner;
+    boolean running;
 
     Menu() {
+        running = true;
         productList = new ProductList();
 
         // Scanner con el input de la linea de comando.
@@ -15,7 +17,7 @@ public class Menu {
 
     public void start(){
         // Mantiene vivo al programa eternamente ya que salir no cuenta.
-        while (true) {
+        while (running) {
             try {
                 askInput();
             } catch(Exception e) {
@@ -39,21 +41,60 @@ public class Menu {
             case 1:
                 agregar();
                 break;
+            case 2:
+                eliminar();
+                break;
             case 3:
                 actualizar();
                 break;
+            case 4:
+                deshacer();
+                break;
+            case 5:
+                rehacer();
+                break;
+            case 6:
+                log();
+                break;
             case 7:
                 imprimir();
+            case 8:
+                salir();
+                break;
         }
         System.out.println();
+    }
+
+    public void eliminar() {
+
+    }
+
+    public void deshacer() {
+    }
+
+    public void rehacer() {
+
+    }
+
+    public void log() {
+
+    }
+
+    public void salir() {
+        running = false;
     }
 
     public void printOptions() {
         System.out.println("Menu Principal");
         System.out.println("----PRODUCTOS----");
         System.out.println("[1] Agregar");
+        System.out.println("[2] Eliminar");
         System.out.println("[3] Actualizar");
+        System.out.println("[4] Deshacer");
+        System.out.println("[5] Rehacer");
+        System.out.println("[6] Log");
         System.out.println("[7] Imprimir");
+        System.out.println("[8] Salir");
         System.out.println();
     }
 

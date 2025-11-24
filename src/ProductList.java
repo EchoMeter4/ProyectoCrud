@@ -1,7 +1,7 @@
 public class ProductList {
     // Hacer variables privadas para que no puedan ser modificadas externamente.
-    private NodoProducto first;
-    private NodoProducto last;
+    private Node<Producto> first;
+    private Node<Producto> last;
     private int length;
 
     ProductList() {
@@ -12,7 +12,7 @@ public class ProductList {
      * Agregar nodo al final de la lista. Este nodo contiene el producto proveido.
      */
     public void push(Producto productoNuevo) {
-        NodoProducto nodoProductoNuevo = new NodoProducto(productoNuevo);
+        Node<Producto> nodoProductoNuevo = new Node<>(productoNuevo);
 
         if (this.length == 0) {
             this.first = nodoProductoNuevo;
@@ -28,7 +28,7 @@ public class ProductList {
      * Encontrar un producto en una lista a partir de su clave.
      */
     public Producto encontrarProducto(int clave) {
-        NodoProducto actual = this.first;
+        Node<Producto> actual = this.first;
 
         while (actual != null) {
             Producto productoNodo = actual.value;
@@ -47,7 +47,7 @@ public class ProductList {
     public String toString() {
         String string = "";
 
-        NodoProducto actual = this.first;
+        Node<Producto> actual = this.first;
         while (actual != null) {
             string += actual.value.toString() + "\n";
 
@@ -61,11 +61,11 @@ public class ProductList {
         return this.length;
     }
 
-    public NodoProducto getFirst() {
+    public Node<Producto> getFirst() {
         return this.first;
     }
 
-    public NodoProducto getLast() {
+    public Node<Producto> getLast() {
         return this.last;
     }
 }
