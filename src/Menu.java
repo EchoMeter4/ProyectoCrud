@@ -115,6 +115,13 @@ public class Menu {
 
         productList = ultimo.value.snapshot;
         System.out.printf("Se ha revertido la acción (%s)%n", ultimo.value.operacion);
+
+        Accion logUndo = new Accion(
+                "Deshacer " + ultimo.value.operacion,
+                null,
+                productList.cloneList()
+        );
+        logAcciones.push(logUndo);
     }
 
     public void rehacer() {
@@ -135,6 +142,13 @@ public class Menu {
         Node<Accion> accion = stackRehacer.pop();
         productList = accion.value.snapshot;
         System.out.printf("Se ha aplicado de nuevo la acción (%s)%n", accion.value.operacion);
+
+        Accion logRedo = new Accion(
+                "Rehacer " + accion.value.operacion,
+                null,
+                productList.cloneList()
+        );
+        logAcciones.push(logRedo);
     }
 
     public void log() {
